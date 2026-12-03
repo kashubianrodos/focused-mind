@@ -42,6 +42,8 @@
 - [x] 5.3 Through the App Store Connect API: wait for build 0.4.3 to be VALID, rename the version to 0.4.3, attach the build, and set `appStoreReviewDetails.notes` to the notes block. Verify by reading back the version, build and notes.
 - [x] 5.4 Get the user's go-ahead, then submit for review with the retrying script. If the endpoint returns 500s, the user clicks "Add for Review" in the web UI. Verify the version state is `WAITING_FOR_REVIEW`.
 - [ ] 5.5 The user replies to the 2.1 message in App Store Connect › App Review, saying the requested information is now in the Review Notes. This is a manual step: the API has no endpoint for review messages.
+- [x] 5.6 Guideline 2.5.4 rejection of 0.4.3 (background audio, 2026-12-03): the user recorded the soundscape continuing on the Home Screen (https://www.youtube.com/shorts/6v3M--va3Oc). Add section 7 to the notes (at most 4,000 characters), update step 8 of the script, push the notes to App Store Connect and resubmit. Verify by reading back the notes and the version state.
+- [ ] 5.7 The user replies to the 2.5.4 message in App Store Connect › App Review with the video link and the explanation.
 
 ## Workflow follow-up
 
