@@ -7,9 +7,12 @@
 
 ## 2. Protocol spike on the real band (go/no-go)
 
-- [ ] 2.1 Add a debug-only screen or `main_muse_probe.dart` that scans for service `0xFE8D`, connects to the user's Muse 2, sends `h`, `p21`, `d`, subscribes to `273e0003`–`273e0006` and `273e000b`, and logs packet rates and the first decoded values. The user runs it on their iPhone and on Android. Verify that all four EEG characteristics notify at about 21 packets/s, battery decodes to a plausible percent, and decoded µV are within ±1000 while worn. Save about 10 s of raw notifications as hex to `test/headband/fixtures/muse2_packets.txt`.
-- [ ] 2.2 In the same probe, scan with neurosdk2 at the same time, with a Mindo band on if available. Verify that both bands are found and the Muse keeps streaming while neurosdk2 scans, on iOS and Android. If they conflict, stop and record the result in design.md, then try `universal_ble` before going on.
-- [ ] 2.3 Record the confirmed UUIDs, the preset (`p21` or `p20`) and the scaling in design.md, replacing "must be confirmed", then delete the probe. Verify that design.md has no unconfirmed protocol values and no probe code remains.
+- [x] 2.1 Add a debug-only screen or `main_muse_probe.dart` that scans for service `0xFE8D`, connects to the user's Muse 2, sends `h`, `p21`, `d`, subscribes to `273e0003`–`273e0006` and `273e000b`, and logs packet rates and the first decoded values. The user runs it on their iPhone and on Android. Verify that all four EEG characteristics notify at about 21 packets/s, battery decodes to a plausible percent, and decoded µV are within ±1000 while worn. Save about 10 s of raw notifications as hex to `test/headband/fixtures/muse2_packets.txt`.
+  > Done on iOS 2026-12-04 (Muse-9260, iPhone 15, iOS 27.2.1): 21–22 packets/s per channel, no gaps, battery 95% matching `bp`, on-skin EEG 5–20 µV std. Three captures saved as `test/headband/fixtures/muse2_partial_contact.txt`, `muse2_forehead_contact.txt` and `muse2_worn.txt`. Android skipped by the user's decision; it is checked with the full app in 6.1.
+- [x] 2.2 In the same probe, scan with neurosdk2 at the same time, with a Mindo band on if available. Verify that both bands are found and the Muse keeps streaming while neurosdk2 scans, on iOS and Android. If they conflict, stop and record the result in design.md, then try `universal_ble` before going on.
+  > Done on iOS 2026-12-04: during a neurosdk2 scan the Muse kept full rate with no gaps, and the Mindo ("BrainBit Black") was found as soon as it was switched on. Android is checked in 6.1.
+- [x] 2.3 Record the confirmed UUIDs, the preset (`p21` or `p20`) and the scaling in design.md, replacing "must be confirmed", then delete the probe. Verify that design.md has no unconfirmed protocol values and no probe code remains.
+  > Done: confirmed values are in design.md Context (preset `p21` works, no AUX needed); the open question is removed and `lib/main_muse_probe.dart` is deleted.
 
 ## 3. Protocol and signal code (pure Dart)
 
@@ -32,7 +35,7 @@
 
 ## 6. Real-band validation
 
-- [ ] 6.1 Release a TestFlight build from the branch (manual `ios.yml` dispatch) and an APK. The user runs 2 focus sessions and 1 meditation session of 5 minutes or more with the Muse 2 and "Record raw signal" on. Verify that calibration finishes in under 60 s, the score moves up during mental arithmetic and down with eyes closed, the artifact share while sitting still is below about 20%, background audio keeps playing, and a reconnect after switching the band off and on for 10 s works. Record the results in design.md.
+- [ ] 6.1 Release a TestFlight build from the branch (manual `ios.yml` dispatch) and an APK. On Android, also check that a BrainBit band is found while the Muse streams (the Android half of 2.1 and 2.2). The user runs 2 focus sessions and 1 meditation session of 5 minutes or more with the Muse 2 and "Record raw signal" on. Verify that calibration finishes in under 60 s, the score moves up during mental arithmetic and down with eyes closed, the artifact share while sitting still is below about 20%, background audio keeps playing, and a reconnect after switching the band off and on for 10 s works. Record the results in design.md.
 - [ ] 6.2 If 6.1 shows noisy or over-flagged scores, tune them per family: artifact thresholds and/or a 1 Hz high-pass for Muse, plus the contact thresholds. Replay the exported raw CSVs through the estimator in a test, add that test, and verify the tuned values pass it. If 6.1 passed, mark this N/A in a note.
 - [ ] 6.3 Export one Muse session and check the raw CSV opens with the TP9/AF7/AF8/TP10 header. Verify that the file is in Files › Focused Mind (iOS) or Downloads (Android).
 

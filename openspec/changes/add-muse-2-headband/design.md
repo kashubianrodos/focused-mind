@@ -216,8 +216,3 @@ See proposal.md for the motivation. The relevant parts of the app today:
   data, but an older app would export them under BrainBit names.
 - **Order:** archive `answer-app-review-information-request` first, because
   both change "Discover nearby headbands". Release after 0.4.4.
-
-## Open Questions
-
-- Does the user's Muse 2 firmware need `p20` (with AUX) or `p21`? Task 2
-  confirms it. Either works with this design.
