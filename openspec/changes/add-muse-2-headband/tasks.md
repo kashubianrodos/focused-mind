@@ -2,7 +2,8 @@
 
 ## 1. Setup
 
-- [ ] 1.1 Add `flutter_reactive_ble` (latest 5.x, BSD-3) to `pubspec.yaml`, run `flutter pub get` and `cd ios && pod install`, and commit the lock files. Verify that `flutter analyze` is clean, `flutter build ios --no-codesign` and `flutter build apk --debug` succeed, and the licence shown by `flutter pub deps` / the package page is BSD.
+- [x] 1.1 Add `flutter_reactive_ble` (latest 5.x, BSD-3) to `pubspec.yaml`, run `flutter pub get` and `cd ios && pod install`, and commit the lock files. Verify that `flutter analyze` is clean, `flutter build ios --no-codesign` and `flutter build apk --debug` succeed, and the licence shown by `flutter pub deps` / the package page is BSD.
+  > Done 2026-12-04: 5.6.0 (BSD). iOS builds locally via Swift Package Manager (Podfile.lock unchanged). Android CI run 47360773068 passes after raising `compileSdk` to 37, which reactive_ble_mobile 5.6 requires, with `android.suppressUnsupportedCompileSdk=37` because AGP 9.1 recommends 36 at most.
 
 ## 2. Protocol spike on the real band (go/no-go)
 
