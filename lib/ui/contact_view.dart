@@ -3,26 +3,25 @@ import 'package:flutter/material.dart';
 import '../focus/focus_engine.dart';
 import '../headband/models.dart';
 
-extension ElectrodeLabel on Electrode {
-  String get label => switch (this) {
-    Electrode.o1 => 'O1 (back left)',
-    Electrode.o2 => 'O2 (back right)',
-    Electrode.t3 => 'T3 (left temple)',
-    Electrode.t4 => 'T4 (right temple)',
-  };
-}
-
 Color contactColor(ContactQuality q, ColorScheme scheme) => switch (q) {
   ContactQuality.good => Colors.green.shade600,
   ContactQuality.fair => Colors.amber.shade700,
   ContactQuality.poor => scheme.error,
 };
 
-/// Per-electrode contact quality with a hint when any electrode is poor.
+/// Per-electrode contact quality with a hint when any electrode is poor,
+/// under the electrode names of the connected band.
 class ContactView extends StatelessWidget {
-  const ContactView({super.key, required this.report});
+  const ContactView({
+    super.key,
+    required this.report,
+    this.family = HeadbandFamily.headband,
+  });
 
   final ContactReport? report;
+
+  /// The connected band, which names the electrodes.
+  final HeadbandFamily family;
 
   @override
   Widget build(BuildContext context) {
@@ -46,14 +45,14 @@ class ContactView extends StatelessWidget {
                   size: 12,
                   color: contactColor(r[e], scheme),
                 ),
-                label: Text('${e.label}: ${r[e].name}'),
+                label: Text('${family.electrodeLabel(e)}: ${r[e].name}'),
               ),
           ],
         ),
         if (r.poorElectrodes.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            'Adjust the band so ${r.poorElectrodes.map((e) => e.label).join(', ')} '
+            'Adjust the band so ${r.poorElectrodes.map(family.electrodeLabel).join(', ')} '
             'touches the skin. Moving hair aside under the electrode helps.',
             style: TextStyle(color: scheme.error),
           ),

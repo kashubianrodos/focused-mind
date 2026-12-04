@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/services.dart';
 import '../focus/session_kind.dart';
 import '../headband/headband_source.dart';
+import '../headband/models.dart';
 import '../sessions/session_controller.dart';
 import 'connect_panel.dart';
 import 'contact_view.dart';
@@ -177,7 +178,11 @@ class _StartView extends ConsumerWidget {
         if (connected)
           ValueListenableBuilder(
             valueListenable: services.connection.contact,
-            builder: (context, report, _) => ContactView(report: report),
+            builder: (context, report, _) => ContactView(
+              report: report,
+              family:
+                  services.connection.device?.family ?? HeadbandFamily.headband,
+            ),
           ),
         const SizedBox(height: 16),
         FilledButton.icon(
@@ -219,7 +224,11 @@ class _SignalCheckView extends ConsumerWidget {
         const SizedBox(height: 16),
         ValueListenableBuilder(
           valueListenable: services.connection.contact,
-          builder: (context, report, _) => ContactView(report: report),
+          builder: (context, report, _) => ContactView(
+            report: report,
+            family:
+                services.connection.device?.family ?? HeadbandFamily.headband,
+          ),
         ),
         const SizedBox(height: 16),
         TextButton(
