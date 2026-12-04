@@ -4,6 +4,7 @@ import 'package:focused_mind/focus/focus_score.dart';
 import 'package:focused_mind/focus/focus_state.dart';
 import 'package:focused_mind/focus/rhythms.dart';
 import 'package:focused_mind/focus/session_kind.dart';
+import 'package:focused_mind/headband/models.dart';
 import 'package:focused_mind/sessions/session_models.dart';
 
 void main() {
@@ -61,6 +62,7 @@ void main() {
       averageRhythms: RhythmShares.normalized(25, 35, 40),
       hasRawRecording: true,
       kind: SessionKind.meditation,
+      headbandFamily: HeadbandFamily.muse2,
     );
     final back = SessionSummary.fromJson(s.toJson());
     expect(back.kind, SessionKind.meditation);
@@ -72,6 +74,8 @@ void main() {
     expect(back.averageRhythms!.alpha, closeTo(35, 0.1));
     expect(back.hasRawRecording, isTrue);
     expect(back.hasRhythms, isTrue);
+    expect(back.headbandFamily, HeadbandFamily.muse2);
+    expect(s.toJson()['headband'], 'muse2');
   });
 
   test('a pre-change summary loads with empty new fields', () {
@@ -92,5 +96,20 @@ void main() {
     expect(s.hasRawRecording, isFalse);
     expect(s.hasRhythms, isFalse);
     expect(s.kind, SessionKind.focus);
+    expect(s.headbandFamily, isNull);
+  });
+
+  test('an unknown headband name loads as no band', () {
+    final s = SessionSummary.fromJson({
+      'id': 'x',
+      'startedAt': '2026-12-01T10:00:00.000',
+      'durationSeconds': 60,
+      'drops': 0,
+      'recoveries': 0,
+      'longestFocusedSeconds': 0,
+      'mode': 'alert',
+      'headband': 'toaster',
+    });
+    expect(s.headbandFamily, isNull);
   });
 }

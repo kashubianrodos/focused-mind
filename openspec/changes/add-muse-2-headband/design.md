@@ -164,8 +164,9 @@ See proposal.md for the motivation. The relevant parts of the app today:
      the calibration gate (`allAtLeastFair`) apply unchanged.
    - The logic sits in a pure `SignalContactEstimator`.
 
-6. **Sessions record their band.** `SessionRecord` gets an optional
-   `headbandFamily`, stored as its enum name.
+6. **Sessions record their band.** `SessionSummary` (the persisted part
+   of a session) gets an optional `headbandFamily`, stored as its enum name
+   under `headband`.
    - Missing means a session from before this change, which is treated as
      BrainBit.
    - The raw CSV header becomes `t_s` plus `<name>_uv` for each slot in the

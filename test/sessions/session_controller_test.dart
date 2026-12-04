@@ -327,4 +327,19 @@ void main() {
       expect(h.controller.lastRecord!.summary.kind, SessionKind.focus);
     });
   });
+
+  test('sessions record the connected band', () {
+    fakeAsync((async) {
+      final h = Harness();
+      h.connect(async);
+      h.startTracking(async);
+      async.elapse(const Duration(seconds: 5));
+      h.controller.end();
+      async.flushMicrotasks();
+      expect(
+        h.controller.lastRecord!.summary.headbandFamily,
+        HeadbandFamily.simulated,
+      );
+    });
+  });
 }

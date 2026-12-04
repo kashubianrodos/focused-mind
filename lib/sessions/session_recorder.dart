@@ -4,6 +4,7 @@ import '../focus/focus_score.dart';
 import '../focus/focus_state.dart';
 import '../focus/rhythms.dart';
 import '../focus/session_kind.dart';
+import '../headband/models.dart';
 import 'session_models.dart';
 
 /// Records a session's 1 Hz timeline and marks, and computes its summary
@@ -15,6 +16,7 @@ class SessionRecorder {
     this.plannedDuration,
     this.mode = FeedbackMode.alert,
     this.kind = SessionKind.focus,
+    this.headbandFamily,
   });
 
   final String id;
@@ -22,6 +24,9 @@ class SessionRecorder {
   final Duration? plannedDuration;
   final FeedbackMode mode;
   final SessionKind kind;
+
+  /// The connected band, stored with the session.
+  final HeadbandFamily? headbandFamily;
 
   final _timeline = <TimelinePoint>[];
   final _marks = <SessionMark>[];
@@ -142,6 +147,7 @@ class SessionRecorder {
                 mean(Rhythm.beta),
               ),
         hasRawRecording: hasRawRecording,
+        headbandFamily: headbandFamily,
       ),
       timeline: timeline,
       marks: marks,

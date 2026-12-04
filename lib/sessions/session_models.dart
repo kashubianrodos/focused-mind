@@ -3,6 +3,7 @@ import '../focus/focus_score.dart';
 import '../focus/focus_state.dart';
 import '../focus/rhythms.dart';
 import '../focus/session_kind.dart';
+import '../headband/models.dart';
 
 /// One second of a session's focus timeline.
 class TimelinePoint {
@@ -89,6 +90,7 @@ class SessionSummary {
     this.timeInZone = const {},
     this.averageRhythms,
     this.hasRawRecording = false,
+    this.headbandFamily,
   });
 
   final String id;
@@ -122,6 +124,11 @@ class SessionSummary {
   /// Whether the raw EEG signal was recorded for this session.
   final bool hasRawRecording;
 
+  /// The band that recorded the session, which names the raw signal's
+  /// electrodes; null for sessions saved before bands were recorded (all
+  /// BrainBit family).
+  final HeadbandFamily? headbandFamily;
+
   Duration timeIn(FocusState state) => timeInState[state] ?? Duration.zero;
 
   Duration timeInZoneOf(FocusZone zone) => timeInZone[zone] ?? Duration.zero;
@@ -149,6 +156,7 @@ class SessionSummary {
       },
     if (averageRhythms != null) 'averageRhythms': averageRhythms!.toJson(),
     if (hasRawRecording) 'hasRawRecording': true,
+    if (headbandFamily != null) 'headband': headbandFamily!.name,
   };
 
   factory SessionSummary.fromJson(Map<String, Object?> json) {
@@ -186,6 +194,9 @@ class SessionSummary {
       },
       averageRhythms: RhythmShares.fromJson(json['averageRhythms']),
       hasRawRecording: json['hasRawRecording'] == true,
+      headbandFamily: HeadbandFamily.values
+          .where((f) => f.name == json['headband'])
+          .firstOrNull,
     );
   }
 }

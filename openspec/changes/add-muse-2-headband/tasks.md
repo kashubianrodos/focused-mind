@@ -29,7 +29,7 @@
 ## 5. UI and sessions
 
 - [x] 5.1 `ContactView` takes the connected family and shows its labels; the poor-contact hint names the right electrodes. Verify with a widget test: a Muse report shows "AF7 (left forehead)" and so on, and a BrainBit report is unchanged.
-- [ ] 5.2 Store `headbandFamily` in `SessionRecord` (optional; missing means BrainBit) and set it when a session starts. Verify with `session_models_test.dart`: JSON with and without the field round-trips, and old JSON loads.
+- [x] 5.2 Store `headbandFamily` in `SessionSummary` (optional; missing means BrainBit) and set it when a session starts. Verify with `session_models_test.dart`: JSON with and without the field round-trips, and old JSON loads.
 - [ ] 5.3 Raw CSV: header from the session's family (`t_s,af7_uv,af8_uv,tp9_uv,tp10_uv` for Muse) and timestamps with 6 decimals. Verify with `session_csv_test.dart`: a 256 Hz recording has a Muse header and no duplicate `t_s`, and a legacy session keeps `o1_uv,o2_uv,t3_uv,t4_uv`.
 - [ ] 5.4 Connect panel and README: say supported bands are BrainBit family and Muse 2, and add a Muse tip ("hold the button until the lights move left to right to enter pairing mode; Muse must not be connected to the Muse app"). Verify with a `connect_screen_test.dart` check for the text, and by reading the README diff.
 

@@ -191,6 +191,7 @@ class SessionController {
       plannedDuration: _planned,
       mode: settings.mode,
       kind: _kind,
+      headbandFamily: connection.device?.family,
     );
     rawRecordingError.value = null;
     if (_recordRaw?.value ?? false) {
