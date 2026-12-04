@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focused_mind/headband/headband_source.dart';
 import 'package:focused_mind/headband/models.dart';
