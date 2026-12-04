@@ -1,7 +1,12 @@
 /// Device-independent types shared by every [HeadbandSource].
 library;
 
-/// One EEG sample of the four BrainBit-family electrodes, in volts.
+/// One EEG sample of a band's four electrodes, in volts.
+///
+/// The fields are slots named after the BrainBit electrodes. Other bands map
+/// their electrodes onto them so the bipolar pairs stay temporal against
+/// non-temporal on each side ([HeadbandFamilyElectrodes.electrodeNames]):
+/// Muse 2 puts AF7 in `o1`, AF8 in `o2`, TP9 in `t3` and TP10 in `t4`.
 class EegSample {
   const EegSample(this.o1, this.o2, this.t3, this.t4);
 
@@ -11,6 +16,8 @@ class EegSample {
   final double t4;
 }
 
+/// The four electrode slots of an [EegSample]; see
+/// [HeadbandFamilyElectrodes] for what each slot is on a given band.
 enum Electrode { o1, o2, t3, t4 }
 
 enum ContactQuality { good, fair, poor }
@@ -84,6 +91,40 @@ enum HeadbandFamily {
 
   /// Interaxon Muse 2, over its own Bluetooth LE protocol.
   muse2,
+}
+
+/// Electrode names per band (add-muse-2-headband design D4).
+extension HeadbandFamilyElectrodes on HeadbandFamily {
+  /// Short names of the electrodes in each slot, e.g. `AF7` for Muse `o1`.
+  Map<Electrode, String> get electrodeNames => switch (this) {
+    HeadbandFamily.muse2 => const {
+      Electrode.o1: 'AF7',
+      Electrode.o2: 'AF8',
+      Electrode.t3: 'TP9',
+      Electrode.t4: 'TP10',
+    },
+    _ => const {
+      Electrode.o1: 'O1',
+      Electrode.o2: 'O2',
+      Electrode.t3: 'T3',
+      Electrode.t4: 'T4',
+    },
+  };
+
+  /// Name and position of an electrode, for the contact view.
+  String electrodeLabel(Electrode e) {
+    final where = switch ((this, e)) {
+      (HeadbandFamily.muse2, Electrode.o1) => 'left forehead',
+      (HeadbandFamily.muse2, Electrode.o2) => 'right forehead',
+      (HeadbandFamily.muse2, Electrode.t3) => 'left ear',
+      (HeadbandFamily.muse2, Electrode.t4) => 'right ear',
+      (_, Electrode.o1) => 'back left',
+      (_, Electrode.o2) => 'back right',
+      (_, Electrode.t3) => 'left temple',
+      (_, Electrode.t4) => 'right temple',
+    };
+    return '${electrodeNames[e]} ($where)';
+  }
 }
 
 /// A headband found by a scan, and what is remembered for quick reconnect.

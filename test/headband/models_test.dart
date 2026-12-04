@@ -59,4 +59,45 @@ void main() {
       expect(DeviceInfo.fromJson({'family': 'toaster'}), isNull);
     });
   });
+
+  group('electrode names', () {
+    test('BrainBit-family bands use O1, O2, T3, T4', () {
+      for (final f in [
+        HeadbandFamily.headband,
+        HeadbandFamily.brainBit,
+        HeadbandFamily.brainBit2,
+        HeadbandFamily.simulated,
+      ]) {
+        expect(f.electrodeNames.values, ['O1', 'O2', 'T3', 'T4']);
+        expect(f.electrodeLabel(Electrode.o1), 'O1 (back left)');
+        expect(f.electrodeLabel(Electrode.t4), 'T4 (right temple)');
+      }
+    });
+
+    test('Muse 2 maps AF7, AF8, TP9, TP10 onto o1, o2, t3, t4', () {
+      final f = HeadbandFamily.muse2;
+      expect(f.electrodeNames, {
+        Electrode.o1: 'AF7',
+        Electrode.o2: 'AF8',
+        Electrode.t3: 'TP9',
+        Electrode.t4: 'TP10',
+      });
+      expect(f.electrodeLabel(Electrode.o1), 'AF7 (left forehead)');
+      expect(f.electrodeLabel(Electrode.o2), 'AF8 (right forehead)');
+      expect(f.electrodeLabel(Electrode.t3), 'TP9 (left ear)');
+      expect(f.electrodeLabel(Electrode.t4), 'TP10 (right ear)');
+    });
+  });
+
+  test('a Muse 2 device survives the JSON round trip', () {
+    const d = DeviceInfo(
+      name: 'Muse-9260',
+      serialNumber: '9260',
+      address: '19A882B5-2C3A-8520-8B58-B1106DBCC3C7',
+      family: HeadbandFamily.muse2,
+    );
+    final back = DeviceInfo.fromJson(d.toJson());
+    expect(back, d);
+    expect(back!.name, 'Muse-9260');
+  });
 }

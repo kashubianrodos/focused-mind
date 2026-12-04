@@ -24,7 +24,7 @@
 
 - [x] 4.1 Add the `MuseBle` interface plus a `ReactiveMuseBle` adapter on `flutter_reactive_ble`, mapping BLE status to `BluetoothUnavailableException`. Verify with a unit test using a fake status stream for powered off, unauthorized and unsupported.
 - [x] 4.2 Add `MuseHeadbandSource implements HeadbandSource` (design D2): scan filter and `DeviceInfo` (family `muse2`), connect sequence, `linkChanges`, `battery`, `setMode` routing, `samplingRate` = 256, one scan per user scan. Verify with `test/headband/muse_headband_source_test.dart` against a fake `MuseBle`: devices listed, connect writes `h, p21, d` in order and completes on the first packet, resistance mode emits contact reports, signal mode emits `EegSample` batches, a dropped link emits `false`, and reconnect resumes streaming.
-- [ ] 4.3 Add `HeadbandFamily.muse2`, `electrodeNames` and `electrodeLabel` per family (design D4). Register the source in `AppServices.create` before the simulator. Verify that `models_test.dart` covers the labels and the `DeviceInfo` JSON round-trip for `muse2`, that `multi_headband_source_test.dart` lists a fake Muse device above the simulator, and that `flutter test` passes.
+- [x] 4.3 Add `HeadbandFamily.muse2`, `electrodeNames` and `electrodeLabel` per family (design D4). Register the source in `AppServices.create` before the simulator. Verify that `models_test.dart` covers the labels and the `DeviceInfo` JSON round-trip for `muse2`, that `multi_headband_source_test.dart` lists a fake Muse device above the simulator, and that `flutter test` passes.
 
 ## 5. UI and sessions
 

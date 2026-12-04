@@ -30,6 +30,36 @@ void main() {
     });
   });
 
+  test('a Muse is listed with BrainBit bands, above the simulator', () {
+    fakeAsync((async) {
+      final brainBit = FakeHeadbandSource();
+      final muse = FakeHeadbandSource();
+      final multi = MultiHeadbandSource({
+        brainBit: {HeadbandFamily.headband},
+        muse: {HeadbandFamily.muse2},
+        SimulatedHeadbandSource(): {HeadbandFamily.simulated},
+      });
+      final seen = <List<DeviceInfo>>[];
+      multi.scan().listen(seen.add);
+      async.elapse(const Duration(seconds: 1));
+      muse.scanController.add([
+        const DeviceInfo(
+          name: 'Muse-9260',
+          serialNumber: '9260',
+          address: 'dev-1',
+          family: HeadbandFamily.muse2,
+        ),
+      ]);
+      brainBit.scanController.add([testDevice]);
+      async.flushMicrotasks();
+      expect(seen.last.map((d) => d.family), [
+        HeadbandFamily.headband,
+        HeadbandFamily.muse2,
+        HeadbandFamily.simulated,
+      ]);
+    });
+  });
+
   test('the simulator is listed when Bluetooth is unavailable', () {
     fakeAsync((async) {
       final real = FakeHeadbandSource();

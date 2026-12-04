@@ -10,6 +10,8 @@ import '../headband/headband_source.dart';
 import '../headband/models.dart';
 import '../headband/ffi/ffi_neurosdk_api.dart';
 import '../headband/multi_headband_source.dart';
+import '../headband/muse/muse_ble.dart';
+import '../headband/muse/muse_headband_source.dart';
 import '../headband/neurosdk_headband_source.dart';
 import '../headband/simulated_headband_source.dart';
 import '../sessions/export_service.dart';
@@ -39,8 +41,9 @@ class AppServices {
   /// Builds the production object graph. The simulated headband is offered
   /// in every build (headband-connection spec); tests that need a scan with
   /// real devices only set [includeSimulator] to false. Real headbands go
-  /// through neurosdk2 unless [includeDevices] is false (tests: loading the
-  /// SDK in the test host blocks on Bluetooth).
+  /// through neurosdk2 (BrainBit family) and the Muse source unless
+  /// [includeDevices] is false (tests: loading the SDK in the test host
+  /// blocks on Bluetooth).
   static Future<AppServices> create({
     bool includeSimulator = true,
     bool includeDevices = true,
@@ -61,6 +64,8 @@ class AppServices {
           HeadbandFamily.brainBit,
           HeadbandFamily.brainBit2,
         },
+      if (includeDevices)
+        MuseHeadbandSource(ReactiveMuseBle.new): {HeadbandFamily.muse2},
       for (final (s, families) in deviceSources) s: families,
       simulator: {HeadbandFamily.simulated},
     };
