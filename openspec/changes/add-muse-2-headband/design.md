@@ -39,11 +39,12 @@ See proposal.md for the motivation. The relevant parts of the app today:
   - Telemetry battery (95.0%) matched `bp`.
   - Decoded EEG on skin was 5–20 µV std. The captures are in
     `test/headband/fixtures/muse2_*.txt`.
-  - Coexistence (task 2.2, iOS) was tested by running a neurosdk2 scan for
-    7 minutes while the Muse streamed.
+  - Coexistence (task 2.2, iOS) was tested by running a neurosdk2 scan while
+    the Muse streamed.
     - The Muse kept 20–22 packets/s per channel with no gaps and no
       disconnects.
-    - neurosdk2 found the Mindo (as "BrainBit Black").
+    - neurosdk2 found the Mindo (as "BrainBit Black") right after it was
+      switched on.
     - Android hasn't been tested yet.
   - The band advertises a name starting with `Muse` and GATT service
     `0xFE8D`.
