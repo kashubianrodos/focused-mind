@@ -1,0 +1,46 @@
+# Tasks
+
+## 1. Setup
+
+- [ ] 1.1 Add `flutter_reactive_ble` (latest 5.x, BSD-3) to `pubspec.yaml`, run `flutter pub get` and `cd ios && pod install`, and commit the lock files. Verify that `flutter analyze` is clean, `flutter build ios --no-codesign` and `flutter build apk --debug` succeed, and the licence shown by `flutter pub deps` / the package page is BSD.
+
+## 2. Protocol spike on the real band (go/no-go)
+
+- [ ] 2.1 Add a debug-only screen or `main_muse_probe.dart` that scans for service `0xFE8D`, connects to the user's Muse 2, sends `h`, `p21`, `d`, subscribes to `273e0003`–`273e0006` and `273e000b`, and logs packet rates and the first decoded values. The user runs it on their iPhone and on Android. Verify that all four EEG characteristics notify at about 21 packets/s, battery decodes to a plausible percent, and decoded µV are within ±1000 while worn. Save about 10 s of raw notifications as hex to `test/headband/fixtures/muse2_packets.txt`.
+- [ ] 2.2 In the same probe, scan with neurosdk2 at the same time, with a Mindo band on if available. Verify that both bands are found and the Muse keeps streaming while neurosdk2 scans, on iOS and Android. If they conflict, stop and record the result in design.md, then try `universal_ble` before going on.
+- [ ] 2.3 Record the confirmed UUIDs, the preset (`p21` or `p20`) and the scaling in design.md, replacing "must be confirmed", then delete the probe. Verify that design.md has no unconfirmed protocol values and no probe code remains.
+
+## 3. Protocol and signal code (pure Dart)
+
+- [ ] 3.1 Add `lib/headband/muse/muse_protocol.dart`: the UUID constants, command encoding (length byte, ASCII, `\n`), `MusePacketDecoder` (sequence number plus 12 × 12-bit samples in µV) and a telemetry decoder (battery %). Verify with `test/headband/muse/muse_protocol_test.dart`: known byte vectors from the fixture decode to the expected values, and `encode('d')` equals `[2, 0x64, 0x0a]`.
+- [ ] 3.2 Add `MuseSampleAssembler`, which aligns the 4 channels by sequence, maps AF7/AF8/TP9/TP10 to `o1`/`o2`/`t3`/`t4`, converts to volts, gap-fills short losses and drops gaps over 1 s. Verify with unit tests covering in-order, interleaved, one lost packet (sample count preserved) and a long gap.
+- [ ] 3.3 Add `SignalContactEstimator` (1 s window: std, railed share, and the thresholds from design D5) that emits a `ContactReport` once a second. Verify with unit tests on synthetic signals: 10 µV noise is good, 60 µV is fair, flat is poor, railed is poor, and one lifted channel is poor while the others stay good. Then replay the fixture and check that it reports all four electrodes as good or fair.
+
+## 4. Muse source
+
+- [ ] 4.1 Add the `MuseBle` interface plus a `ReactiveMuseBle` adapter on `flutter_reactive_ble`, mapping BLE status to `BluetoothUnavailableException`. Verify with a unit test using a fake status stream for powered off, unauthorized and unsupported.
+- [ ] 4.2 Add `MuseHeadbandSource implements HeadbandSource` (design D2): scan filter and `DeviceInfo` (family `muse2`), connect sequence, `linkChanges`, `battery`, `setMode` routing, `samplingRate` = 256, one scan per user scan. Verify with `test/headband/muse_headband_source_test.dart` against a fake `MuseBle`: devices listed, connect writes `h, p21, d` in order and completes on the first packet, resistance mode emits contact reports, signal mode emits `EegSample` batches, a dropped link emits `false`, and reconnect resumes streaming.
+- [ ] 4.3 Add `HeadbandFamily.muse2`, `electrodeNames` and `electrodeLabel` per family (design D4). Register the source in `AppServices.create` before the simulator. Verify that `models_test.dart` covers the labels and the `DeviceInfo` JSON round-trip for `muse2`, that `multi_headband_source_test.dart` lists a fake Muse device above the simulator, and that `flutter test` passes.
+
+## 5. UI and sessions
+
+- [ ] 5.1 `ContactView` takes the connected family and shows its labels; the poor-contact hint names the right electrodes. Verify with a widget test: a Muse report shows "AF7 (left forehead)" and so on, and a BrainBit report is unchanged.
+- [ ] 5.2 Store `headbandFamily` in `SessionRecord` (optional; missing means BrainBit) and set it when a session starts. Verify with `session_models_test.dart`: JSON with and without the field round-trips, and old JSON loads.
+- [ ] 5.3 Raw CSV: header from the session's family (`t_s,af7_uv,af8_uv,tp9_uv,tp10_uv` for Muse) and timestamps with 6 decimals. Verify with `session_csv_test.dart`: a 256 Hz recording has a Muse header and no duplicate `t_s`, and a legacy session keeps `o1_uv,o2_uv,t3_uv,t4_uv`.
+- [ ] 5.4 Connect panel and README: say supported bands are BrainBit family and Muse 2, and add a Muse tip ("hold the button until the lights move left to right to enter pairing mode; Muse must not be connected to the Muse app"). Verify with a `connect_screen_test.dart` check for the text, and by reading the README diff.
+
+## 6. Real-band validation
+
+- [ ] 6.1 Release a TestFlight build from the branch (manual `ios.yml` dispatch) and an APK. The user runs 2 focus sessions and 1 meditation session of 5 minutes or more with the Muse 2 and "Record raw signal" on. Verify that calibration finishes in under 60 s, the score moves up during mental arithmetic and down with eyes closed, the artifact share while sitting still is below about 20%, background audio keeps playing, and a reconnect after switching the band off and on for 10 s works. Record the results in design.md.
+- [ ] 6.2 If 6.1 shows noisy or over-flagged scores, tune them per family: artifact thresholds and/or a 1 Hz high-pass for Muse, plus the contact thresholds. Replay the exported raw CSVs through the estimator in a test, add that test, and verify the tuned values pass it. If 6.1 passed, mark this N/A in a note.
+- [ ] 6.3 Export one Muse session and check the raw CSV opens with the TP9/AF7/AF8/TP10 header. Verify that the file is in Files › Focused Mind (iOS) or Downloads (Android).
+
+## 7. Store texts and release
+
+- [ ] 7.1 Update `store/app-store/` (description, review notes "Supported headbands", keeping the notes under 4,000 characters), `store/google-play/listing.md` and `docs/` support page to name Muse 2 as supported, with "Muse is a trademark of Interaxon Inc." Verify by reading the diff and checking the notes length with a script.
+- [ ] 7.2 Open a PR, wait for checks, and merge once the user approves. Verify that `main` contains the change and `flutter test` passes in CI.
+
+## Workflow follow-up
+
+- Archive `answer-app-review-information-request` before archiving this change (both modify "Discover nearby headbands").
+- Release in the version after 0.4.4, then archive with `/opsx:archive`.
