@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focused_mind/focus/focus_state.dart';
 import 'package:focused_mind/focus/rhythms.dart';
+import 'package:focused_mind/headband/models.dart';
 import 'package:focused_mind/sessions/export_service.dart';
 import 'package:focused_mind/sessions/session_recorder.dart';
 import 'package:focused_mind/sessions/session_repository.dart';
@@ -23,10 +24,15 @@ void main() {
     if (out.existsSync()) await out.delete(recursive: true);
   });
 
-  Future<String> saveSession({bool raw = false, int seconds = 1500}) async {
+  Future<String> saveSession({
+    bool raw = false,
+    int seconds = 1500,
+    HeadbandFamily? family,
+  }) async {
     final r = SessionRecorder(
       id: 's1',
       startedAt: DateTime(2026, 11, 11, 9, 5),
+      headbandFamily: family,
     );
     for (var i = 0; i < seconds; i++) {
       r.record(
@@ -80,7 +86,18 @@ void main() {
     ]);
     final raw = File('${out.path}/${saved.files.last}').readAsLinesSync();
     expect(raw.first, 't_s,o1_uv,o2_uv,t3_uv,t4_uv');
-    expect(raw[1], '0.0000,1.000,2.000,3.000,4.000');
+    expect(raw[1], '0.000000,1.000,2.000,3.000,4.000');
+  });
+
+  test('a Muse 2 session exports its raw signal under Muse names', () async {
+    final id = await saveSession(
+      raw: true,
+      seconds: 5,
+      family: HeadbandFamily.muse2,
+    );
+    final saved = await service(folder: out.path).export(id) as ExportSaved;
+    final raw = File('${out.path}/${saved.files.last}').readAsLinesSync();
+    expect(raw.first, 't_s,af7_uv,af8_uv,tp9_uv,tp10_uv');
   });
 
   test('cancelling the picker writes nothing', () async {

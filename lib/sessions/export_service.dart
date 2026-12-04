@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../headband/models.dart';
 import 'session_csv.dart';
 import 'session_models.dart';
 import 'session_repository.dart';
@@ -76,7 +77,11 @@ class ExportService {
         written.add(rawCsv);
         final sink = rawCsv.openWrite();
         try {
-          await SessionCsv.rawSignal(raw, sink);
+          await SessionCsv.rawSignal(
+            raw,
+            sink,
+            family: record.summary.headbandFamily ?? HeadbandFamily.headband,
+          );
         } finally {
           await sink.close();
         }

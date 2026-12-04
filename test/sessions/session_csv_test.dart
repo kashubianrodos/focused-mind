@@ -6,6 +6,7 @@ import 'package:focused_mind/feedback/drop_tracker.dart';
 import 'package:focused_mind/focus/focus_state.dart';
 import 'package:focused_mind/focus/rhythms.dart';
 import 'package:focused_mind/focus/session_kind.dart';
+import 'package:focused_mind/headband/models.dart';
 import 'package:focused_mind/sessions/raw_signal.dart';
 import 'package:focused_mind/sessions/session_csv.dart';
 import 'package:focused_mind/sessions/session_models.dart';
@@ -165,11 +166,35 @@ void rawTests() {
     await SessionCsv.rawSignal(file, sink);
     await sink.close();
     final rows = parse(await csvFile.readAsString());
-    expect(rows.first, SessionCsv.rawHeader);
+    expect(rows.first, ['t_s', 'o1_uv', 'o2_uv', 't3_uv', 't4_uv']);
     expect(rows, hasLength(4));
-    expect(rows[1], ['0.0000', '10.000', '-20.000', '30.000', '40.000']);
-    expect(rows[2][0], '0.0040');
-    expect(rows[3][0], '25.0000');
+    expect(rows[1], ['0.000000', '10.000', '-20.000', '30.000', '40.000']);
+    expect(rows[2][0], '0.004000');
+    expect(rows[3][0], '25.000000');
     expect(double.parse(rows[3][4]), closeTo(42, 0.001));
+  });
+
+  test('a Muse 2 recording names its electrodes and keeps 256 Hz steps', () async {
+    final dir = await Directory.systemTemp.createTemp('fm_csv');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/m.raw.bin');
+    // 60 s in, as a session would be: float32 timestamps at 1/256 s steps.
+    final values = <double>[];
+    for (var i = 0; i < 512; i++) {
+      values.addAll([60 + i / 256, 1e-6, 2e-6, 3e-6, 4e-6]);
+    }
+    FileRawSampleSink(file)
+      ..write(Float32List.fromList(values))
+      ..close();
+    final csvFile = File('${dir.path}/out.csv');
+    final sink = csvFile.openWrite();
+    await SessionCsv.rawSignal(file, sink, family: HeadbandFamily.muse2);
+    await sink.close();
+    final rows = parse(await csvFile.readAsString());
+    expect(rows.first, ['t_s', 'af7_uv', 'af8_uv', 'tp9_uv', 'tp10_uv']);
+    final times = [for (final r in rows.skip(1)) r[0]];
+    expect(times, hasLength(512));
+    expect(times.toSet(), hasLength(512), reason: 'no two rows share t_s');
+    expect(times[1], '60.003906');
   });
 }

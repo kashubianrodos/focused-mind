@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../focus/focus_state.dart';
 import '../focus/session_kind.dart';
+import '../headband/models.dart';
 import 'raw_signal.dart';
 import 'session_models.dart';
 
@@ -64,19 +65,31 @@ abstract final class SessionCsv {
         _ => state.name,
       };
 
-  static const rawHeader = ['t_s', 'o1_uv', 'o2_uv', 't3_uv', 't4_uv'];
+  /// Raw CSV header for a session recorded with [family], electrodes in
+  /// slot order (o1, o2, t3, t4): `t_s,o1_uv,o2_uv,t3_uv,t4_uv` for
+  /// BrainBit-family bands, `t_s,af7_uv,af8_uv,tp9_uv,tp10_uv` for Muse 2.
+  static List<String> rawHeader(HeadbandFamily family) => [
+    't_s',
+    for (final e in Electrode.values)
+      '${family.electrodeNames[e]!.toLowerCase()}_uv',
+  ];
 
   /// Streams a raw recording ([RawSignalFormat]) to [out] as CSV: seconds
-  /// since tracking start (4 decimals, i.e. per 250 Hz sample) and the four
-  /// electrodes in microvolts (3 decimals). Batches are converted as they
-  /// are read, so long recordings are never held in memory.
-  static Future<void> rawSignal(File raw, IOSink out) async {
-    out.write(_row(rawHeader));
+  /// since tracking start (6 decimals, so 250 Hz and 256 Hz steps never
+  /// round to the same value) and the four electrodes in microvolts
+  /// (3 decimals), named after [family]. Batches are converted as they are
+  /// read, so long recordings are never held in memory.
+  static Future<void> rawSignal(
+    File raw,
+    IOSink out, {
+    HeadbandFamily family = HeadbandFamily.headband,
+  }) async {
+    out.write(_row(rawHeader(family)));
     await for (final batch in readRawRecords(raw)) {
       final text = StringBuffer();
       for (var i = 0; i < batch.length; i += RawSignalFormat.valuesPerRecord) {
         text
-          ..write(batch[i].toStringAsFixed(4))
+          ..write(batch[i].toStringAsFixed(6))
           ..write(',')
           ..write((batch[i + 1] * 1e6).toStringAsFixed(3))
           ..write(',')
