@@ -322,7 +322,8 @@ class _FfiSensor implements NeuroSensor {
             status,
           );
       case HeadbandFamily.simulated:
-        throw ArgumentError('Simulated devices have no native sensor');
+      case HeadbandFamily.muse2:
+        throw ArgumentError('$family devices have no neurosdk2 sensor');
     }
   });
 
@@ -344,6 +345,7 @@ class _FfiSensor implements NeuroSensor {
           ..removeSignalCallbackBrainBit2(_signalHandle.value)
           ..removeResistCallbackBrainBit2(_resistHandle.value);
       case HeadbandFamily.simulated:
+      case HeadbandFamily.muse2:
         break;
     }
   }

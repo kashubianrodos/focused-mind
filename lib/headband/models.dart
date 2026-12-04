@@ -66,7 +66,7 @@ enum HeadbandConnectionState {
   reconnecting,
 }
 
-/// The BrainBit SDK device families this app supports.
+/// The device families this app supports.
 enum HeadbandFamily {
   /// neurosdk2 `SensorLEHeadband` (11). The tested Mindo reports BrainBit
   /// Black instead (see [brainBit]).
@@ -81,6 +81,9 @@ enum HeadbandFamily {
 
   /// The in-app simulator.
   simulated,
+
+  /// Interaxon Muse 2, over its own Bluetooth LE protocol.
+  muse2,
 }
 
 /// A headband found by a scan, and what is remembered for quick reconnect.

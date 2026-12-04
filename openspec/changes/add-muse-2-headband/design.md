@@ -111,7 +111,10 @@ See proposal.md for the motivation. The relevant parts of the app today:
      - `resistance`: into the contact estimator, which emits a
        `ContactReport` once a second.
      - `signal`: into `signal` as `EegSample` batches.
-     - `idle`: send `h`.
+     - `idle`: samples are dropped, but the band keeps streaming. Halting
+       and restarting would add a round trip to every mode switch, and the
+       app is in idle only briefly between scan, contact check and session.
+       `disconnect` sends `h`.
    - **`samplingRate`:** 256.
 
 3. **Assembling samples.** A `MusePacketDecoder` unpacks the 12 samples per
