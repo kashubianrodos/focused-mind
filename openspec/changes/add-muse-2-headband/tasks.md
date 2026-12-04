@@ -17,7 +17,7 @@
 ## 3. Protocol and signal code (pure Dart)
 
 - [x] 3.1 Add `lib/headband/muse/muse_protocol.dart`: the UUID constants, command encoding (length byte, ASCII, `\n`), `MusePacketDecoder` (sequence number plus 12 × 12-bit samples in µV) and a telemetry decoder (battery %). Verify with `test/headband/muse/muse_protocol_test.dart`: known byte vectors from the fixture decode to the expected values, and `encode('d')` equals `[2, 0x64, 0x0a]`.
-- [ ] 3.2 Add `MuseSampleAssembler`, which aligns the 4 channels by sequence, maps AF7/AF8/TP9/TP10 to `o1`/`o2`/`t3`/`t4`, converts to volts, gap-fills short losses and drops gaps over 1 s. Verify with unit tests covering in-order, interleaved, one lost packet (sample count preserved) and a long gap.
+- [x] 3.2 Add `MuseSampleAssembler`, which aligns the 4 channels by sequence, maps AF7/AF8/TP9/TP10 to `o1`/`o2`/`t3`/`t4`, converts to volts, gap-fills short losses and drops gaps over 1 s. Verify with unit tests covering in-order, interleaved, one lost packet (sample count preserved) and a long gap.
 - [ ] 3.3 Add `SignalContactEstimator` (1 s window: std, railed share, and the thresholds from design D5) that emits a `ContactReport` once a second. Verify with unit tests on synthetic signals: 10 µV noise is good, 60 µV is fair, flat is poor, railed is poor, and one lifted channel is poor while the others stay good. Then replay the fixture and check that it reports all four electrodes as good or fair.
 
 ## 4. Muse source
