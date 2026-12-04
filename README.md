@@ -1,7 +1,7 @@
 # Focused Mind
 
 An Android and iPhone app that reads EEG from a BrainBit-family
-headband (developed against the **Mindo** band), estimates in real time how
+headband (developed against the **Mindo** band) or a **Muse 2**, estimates in real time how
 focused or calm you are, and guides you with a soundscape (birds, ocean or forest).
 
 <table align="center">
@@ -313,8 +313,9 @@ Tags with a `-`, such as `v0.3.0-beta.1`, are marked as pre-releases.
 
 - Switch the band on and keep it close to the phone, then use **Scan** on the
   Focus page. The last band you connected is offered as one-click connect.
-- Before each session the app checks electrode contact (O1/O2 at the back,
-  T3/T4 at the temples). Move hair aside under any electrode shown as poor.
+- Before each session the app checks electrode contact (BrainBit: O1/O2 at
+  the back, T3/T4 at the temples; Muse 2: AF7/AF8 on the forehead, TP9/TP10
+  behind the ears). Move hair aside under any electrode shown as poor.
 - Calibration takes about 10 seconds: sit still with your eyes open. The
   focus score is relative to that calibrated level, which scores the
   **Baseline** (50 by default). If feedback marks you as distracted too
@@ -322,12 +323,19 @@ Tags with a `-`, such as `v0.3.0-beta.1`, are marked as pre-releases.
 - Mindo is reported by the BrainBit SDK as **BrainBit Black** and must be
   paired (bonded) before it connects. Android pairs it on the first
   connect. See [docs/hardware.md](docs/hardware.md).
+- **Muse 2:** hold the button until the lights move from side to side, and
+  make sure the Muse app is not connected to the band. It connects over its
+  own Bluetooth protocol (no Interaxon SDK). The Muse can't measure
+  electrode resistance, so contact quality comes from the signal: mostly
+  how much mains hum (50/60 Hz) an electrode picks up. Muse S and the 2016
+  Muse are untested.
 
 ## Project layout
 
 | Path | What |
 |---|---|
 | `lib/headband/` | Device models, `HeadbandConnection` (timeouts, reconnection), simulator, `NeuroSdkHeadbandSource` and the FFI binding to the neurosdk2 C API |
+| `lib/headband/muse/` | Muse 2: Bluetooth protocol, sample assembly, signal-based contact quality, `MuseHeadbandSource` |
 | `native/`, `hook/build.dart` | C++ shim that copies SDK callback data for Dart, compiled automatically by the build hook |
 | `lib/focus/` | `EmotionalMath` estimator, `FocusEngine` (calibration, 1 Hz smoothed score and rhythm shares), baseline-centred `ScoreScale` and scale zones, focus states |
 | `lib/feedback/` | Drop/recovery tracking, gain policy for both modes, audio playback |
@@ -345,6 +353,8 @@ Tags with a `-`, such as `v0.3.0-beta.1`, are marked as pre-releases.
 |---|---|---|
 | [`neurosdk2`](https://pub.dev/packages/neurosdk2) 1.0.21 (BrainBit SDK) | Headband connection and signal; prebuilt `libneurosdk2`, C headers vendored in `third_party/neurosdk2/` | MIT, © 2025 BrainBit LLC ([`third_party/neurosdk2/LICENSE`](third_party/neurosdk2/LICENSE)) |
 | [`em_st_artifacts`](https://pub.dev/packages/em_st_artifacts) 1.0.4 (BrainBit) | Emotional-state maths (`libEmStArtifacts`) | MIT, © 2024 BrainBit Inc |
+| [`flutter_reactive_ble`](https://pub.dev/packages/flutter_reactive_ble) 5.6.0 | Bluetooth LE for the Muse 2 | BSD-3-Clause, © 2019 Signify Holding |
+| Muse 2 protocol | UUIDs, commands and packet layout, as documented by [muse-js](https://github.com/urish/muse-js) (no code copied) | muse-js is MIT. Muse is a trademark of Interaxon Inc. |
 | Forest soundscape | `assets/sounds/forest.m4a` | Pixabay Content License, see [`assets/sounds/LICENSES.md`](assets/sounds/LICENSES.md) |
 
 Flutter bundles each pub package's `LICENSE` into the app's license registry.

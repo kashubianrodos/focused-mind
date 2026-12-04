@@ -35,6 +35,22 @@ void main() {
       find.textContaining('Pick Simulated headband to try the app'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining('the Muse app is not connected to it'),
+      findsOneWidget,
+    );
+    await shutDown(tester, h);
+  });
+
+  testWidgets('the connect panel names the supported bands', (tester) async {
+    final h = await pumpApp(tester);
+    expect(
+      find.text(
+        'Works with BrainBit-family bands (Mindo, BrainBit, BrainBit 2) and '
+        'Muse 2.',
+      ),
+      findsOneWidget,
+    );
     await shutDown(tester, h);
   });
 

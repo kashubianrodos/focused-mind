@@ -8,6 +8,17 @@ import '../headband/headband_connection.dart';
 import '../headband/models.dart';
 
 /// Scanning, connecting and the connection status (headband-connection spec).
+
+/// Which bands the app works with, shown above the scan button.
+const supportedHeadbandsText =
+    'Works with BrainBit-family bands (Mindo, BrainBit, BrainBit 2) and '
+    'Muse 2.';
+
+/// How to make a Muse 2 visible, shown when a scan finds no band.
+const museTip =
+    'For a Muse 2, hold its button until the lights move from side to side, '
+    'and make sure the Muse app is not connected to it.';
+
 class ConnectPanel extends ConsumerStatefulWidget {
   const ConnectPanel({super.key});
 
@@ -100,6 +111,8 @@ class _ConnectPanelState extends ConsumerState<ConnectPanel> {
                   'Connect your headband',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
+                const SizedBox(height: 4),
+                const Text(supportedHeadbandsText),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -141,8 +154,8 @@ class _ConnectPanelState extends ConsumerState<ConnectPanel> {
                     child: Text(
                       'No headband found. Make sure it is switched on and '
                       'charged, keep it close to this device, then scan '
-                      'again. No headband? Pick Simulated headband to try '
-                      'the app.',
+                      'again. $museTip No headband? Pick Simulated headband '
+                      'to try the app.',
                     ),
                   ),
                 if (_error != null)

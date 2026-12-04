@@ -78,3 +78,29 @@ and beta shares that add up to 100. With simulated EEG, beta rises and
 alpha + theta fall as focus rises. On real Mindo data, check that resting
 with eyes closed raises alpha, and that dry-electrode noise doesn't inflate
 beta.
+
+## Muse 2 (verified with the band, 2026-12-04)
+
+Tested with Muse-9260 on an iPhone 15 (iOS 27.2.1), through a throwaway
+probe app; the captures are in `test/headband/fixtures/muse2_*.txt`.
+
+- Advertises service `0xFE8D` under its name (`Muse-XXXX`) and connects in
+  under a second. No bonding needed.
+- Every characteristic of `0xFE8D` is notify-only except control
+  (`273e0001-…`), which takes write-without-response. Commands are a length
+  byte, ASCII and `\n`. `h` (halt), `p21` (preset: 4 EEG channels, no AUX),
+  `s` (status) and `d` (start) each answer `{"rc":0}` on control. `s` also
+  returns `hn` (name), `sn` (serial, e.g. `4104-K8UJ-9260`) and `bp`
+  (battery %).
+- EEG on `273e0003`–`273e0006` (TP9, AF7, AF8, TP10): a big-endian 16-bit
+  sequence number shared by all four channels, then 12 samples of 12 bits.
+  µV = 0.48828125 × (raw − 2048). 256 Hz, so 21–22 notifications a second
+  per channel; no gaps seen in about 4 minutes.
+- Telemetry on `273e000b` about every 10 s: battery = uint16 at byte 2 ÷ 512
+  (95.0%, matching `bp`).
+- Contact: an electrode off the skin is almost pure mains hum (50 Hz,
+  100–300 µV per 1 s window); on skin the hum is 1–3 µV on the forehead and
+  10–24 µV behind the ears with fair contact. The app judges contact by that
+  hum plus the signal's spread (`SignalContactEstimator`).
+- Running a neurosdk2 scan at the same time doesn't disturb the Muse stream,
+  and neurosdk2 still finds the Mindo. Android is not verified yet.
