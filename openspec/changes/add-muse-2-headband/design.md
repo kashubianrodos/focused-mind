@@ -136,34 +136,30 @@ See proposal.md for the motivation. The relevant parts of the app today:
    - Rejected: renaming `EegSample` and `Electrode` to role names. That would
      churn every test and the estimator for no behavior gain.
 
-5. **Contact quality from the signal (Muse).** Over a sliding 1 s window per
-   channel:
-   - Remove the mean and compute the standard deviation and the share of
-     samples within 2% of either rail. Rail is raw 0 or 4095, so about
-     ±1000 µV after centring.
-   - **Poor:** more than 10% railed, std > 100 µV (lifted or moving), or
-     std < 1 µV (flat, no contact).
-   - **Good:** std ≤ 30 µV.
-   - **Fair:** anything else.
-   - The thresholds are starting values from the muse-js and Mind Monitor
-     community, and task 6 tunes them on the user's band.
+5. **Contact quality from the signal (Muse).** Each electrode is judged
+   over consecutive 1 s windows (256 samples):
    - **Finding from task 2.1:** an electrode off the skin is dominated by
-     mains hum. In 1 s windows, its 50 Hz amplitude was 100–300 µV, and 50 Hz
-     made up 97–100% of its power. On skin, the amplitude was 1–3 µV
-     (forehead) or 10–24 µV (ears with fair contact). Std alone misjudges the
-     ears: fair ear contact still shows 15–70 µV std, with spikes.
-   - So contact quality also measures the 50/60 Hz amplitude in each window,
-     taking the larger of the two so it works in both mains regions:
-     - Good: under 5 µV.
-     - Fair: under 40 µV.
-     - Poor: 40 µV or more, plus the flat and rail checks.
-   - The std rule is then only a movement check: std > 200 µV means poor.
-   - Task 3.3 tests this against the three fixtures (partial contact,
-     forehead only, worn).
+     mains hum. In 1 s windows, its 50 Hz amplitude was 100–300 µV, and
+     50 Hz made up 97–100% of its power. On skin, the amplitude was 1–3 µV
+     (forehead) or 10–24 µV (ears with fair contact). Spread alone misjudges
+     the ears: fair ear contact still shows 15–70 µV std, with spikes.
+   - So the main measure is **hum**: the larger of the 50 Hz and 60 Hz
+     amplitudes (single-bin DFT on the mean-removed window). Taking the
+     larger works in both mains regions.
+   - **Poor:** hum ≥ 40 µV (off the skin), std > 200 µV (movement),
+     std < 1 µV (flat), or more than 10% of samples beyond ±960 µV
+     (railed).
+   - **Good:** hum < 5 µV and std ≤ 50 µV.
+   - **Fair:** anything else.
+   - Task 3.3 tests these values on synthetic signals and on the three
+     captures:
+     - Partial contact: only AF7 at least fair.
+     - Forehead only: only AF7 and AF8 at least fair.
+     - Worn: every electrode at least fair in ≥ 70% of windows.
+   - Task 6 retunes them on longer sessions if needed.
    - Quality is reported once a second, so the existing 1 s update rule and
      the calibration gate (`allAtLeastFair`) apply unchanged.
-   - The logic sits in a pure `SignalContactEstimator`, so it can be tested
-     with synthetic signals.
+   - The logic sits in a pure `SignalContactEstimator`.
 
 6. **Sessions record their band.** `SessionRecord` gets an optional
    `headbandFamily`, stored as its enum name.
