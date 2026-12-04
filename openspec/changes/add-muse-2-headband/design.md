@@ -26,8 +26,19 @@ See proposal.md for the motivation. The relevant parts of the app today:
   the same value.
 - **Sessions.** `SessionRecord` doesn't store which band was used.
 - **Muse 2 protocol.** This is the public protocol documented by muse-js
-  (MIT). The UUIDs, commands and scaling below must be confirmed on the
-  user's band in task 2.
+  (MIT). It was confirmed on the user's band in task 2.1 (2026-12-04,
+  Muse-9260 on an iPhone 15 with iOS 27.2.1):
+  - The band advertised `0xFE8D` and connected in under 1 s.
+  - All characteristics are notify-only, except control, which takes
+    write-without-response.
+  - `h`, `p21`, `s` and `d` each got `{"rc":0}`. `s` also returns `hn`
+    (name), `sn` (serial, for example `4104-K8UJ-9260`) and `bp` (battery
+    %).
+  - Each EEG channel delivered 21–22 packets/s with no sequence gaps over
+    about 4 minutes.
+  - Telemetry battery (95.0%) matched `bp`.
+  - Decoded EEG on skin was 5–20 µV std. The captures are in
+    `test/headband/fixtures/muse2_*.txt`.
   - The band advertises a name starting with `Muse` and GATT service
     `0xFE8D`.
   - Control characteristic `273e0001-4c4d-454d-96be-f03bac821358`. A command
@@ -129,6 +140,19 @@ See proposal.md for the motivation. The relevant parts of the app today:
    - **Fair:** anything else.
    - The thresholds are starting values from the muse-js and Mind Monitor
      community, and task 6 tunes them on the user's band.
+   - **Finding from task 2.1:** an electrode off the skin is dominated by
+     mains hum. In 1 s windows, its 50 Hz amplitude was 100–300 µV, and 50 Hz
+     made up 97–100% of its power. On skin, the amplitude was 1–3 µV
+     (forehead) or 10–24 µV (ears with fair contact). Std alone misjudges the
+     ears: fair ear contact still shows 15–70 µV std, with spikes.
+   - So contact quality also measures the 50/60 Hz amplitude in each window,
+     taking the larger of the two so it works in both mains regions:
+     - Good: under 5 µV.
+     - Fair: under 40 µV.
+     - Poor: 40 µV or more, plus the flat and rail checks.
+   - The std rule is then only a movement check: std > 200 µV means poor.
+   - Task 3.3 tests this against the three fixtures (partial contact,
+     forehead only, worn).
    - Quality is reported once a second, so the existing 1 s update rule and
      the calibration gate (`allAtLeastFair`) apply unchanged.
    - The logic sits in a pure `SignalContactEstimator`, so it can be tested

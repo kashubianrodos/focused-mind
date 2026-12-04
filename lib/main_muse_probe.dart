@@ -2,16 +2,35 @@
 // Run with `flutter run -t lib/main_muse_probe.dart`. Deleted in task 2.3.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'headband/ffi/ffi_neurosdk_api.dart';
 import 'headband/models.dart';
 import 'headband/muse/muse_protocol.dart';
 import 'headband/neurosdk_headband_source.dart';
 
-void main() => runApp(const MaterialApp(home: ProbePage()));
+File? _file;
+
+/// Prints and appends to Documents/muse_probe.log, which is copied off the
+/// phone with `xcrun devicectl device copy from`.
+void out(String line) {
+  debugPrint(line);
+  _file?.writeAsStringSync(
+    '${DateTime.now().toIso8601String()} $line\n',
+    mode: FileMode.append,
+  );
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dir = await getApplicationDocumentsDirectory();
+  _file = File('${dir.path}/muse_probe.log');
+  runApp(const MaterialApp(home: ProbePage()));
+}
 
 class ProbePage extends StatefulWidget {
   const ProbePage({super.key});
@@ -50,7 +69,7 @@ class _ProbePageState extends State<ProbePage> {
   List<DeviceInfo> _neuroFound = const [];
 
   void log(String s) {
-    debugPrint('MUSEPROBE $s');
+    out('MUSEPROBE $s');
     setState(() {
       _log.insert(0, s);
       if (_log.length > 200) _log.removeLast();
@@ -173,7 +192,7 @@ class _ProbePageState extends State<ProbePage> {
             '${names[c]}: ${_packets[c]}/s gaps=${_gaps[c]} '
                 '[${_min[c].toStringAsFixed(0)}, ${_max[c].toStringAsFixed(0)}] µV',
         ].join('\n');
-        debugPrint('MUSEPROBE rates ${line.replaceAll('\n', ' | ')}');
+        out('MUSEPROBE rates ${line.replaceAll('\n', ' | ')}');
         setState(() => _rates = line);
         for (var c = 0; c < 4; c++) {
           _packets[c] = 0;
@@ -183,7 +202,7 @@ class _ProbePageState extends State<ProbePage> {
         if (_capturing &&
             DateTime.now().millisecondsSinceEpoch - _captureStartMs > 10000) {
           _capturing = false;
-          debugPrint('MUSEHEX end lines=$_captured');
+          out('MUSEHEX end lines=$_captured');
           log('capture done: $_captured lines');
         }
       });
@@ -215,7 +234,7 @@ class _ProbePageState extends State<ProbePage> {
     if (!_capturing) return;
     final t = DateTime.now().millisecondsSinceEpoch - _captureStartMs;
     _captured++;
-    debugPrint(
+    out(
       'MUSEHEX $t $tag ${b.map((x) => x.toRadixString(16).padLeft(2, '0')).join()}',
     );
   }
@@ -224,7 +243,7 @@ class _ProbePageState extends State<ProbePage> {
     _captured = 0;
     _captureStartMs = DateTime.now().millisecondsSinceEpoch;
     _capturing = true;
-    debugPrint('MUSEHEX begin');
+    out('MUSEHEX begin');
     log('capturing 10 s of packets');
   }
 
