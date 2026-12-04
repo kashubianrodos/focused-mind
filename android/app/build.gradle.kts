@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.focusedmind.focused_mind"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_reactive_ble (reactive_ble_mobile 5.6) compiles against API 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
