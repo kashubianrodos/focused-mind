@@ -46,6 +46,7 @@ dependencies:
   code_assets: ^2.2.0
   file_selector: ^1.1.0
   audio_session: ^0.2.4
+  flutter_reactive_ble: ^5.6.0
 
 dev_dependencies:
   flutter_test:
