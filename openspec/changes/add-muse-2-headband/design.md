@@ -190,8 +190,11 @@ See proposal.md for the motivation. The relevant parts of the app today:
    - The Muse app sets preset `p51` on a Muse 2 (model `MU_03`). It streams
      the same four EEG channels at 256 Hz without AUX and turns the PPG
      sensor on. We use `p51` too, to match it, but don't read PPG. `p21`
-     was confirmed in task 2.1; `p51` still has to be confirmed on the band
-     in task 6.1. If it fails there, go back to `p21`.
+     was confirmed in task 2.1, and `p51` was confirmed in task 6.1
+     (2026-12-16): `h`, `p51` and `d` each answered `{"rc":0}`, and the EEG
+     arrived at 21.2–21.4 packets/s per channel, in both resistance and
+     signal mode. `p21` remains the fallback if a firmware update rejects
+     `p51`.
    - The Muse app removes mains hum with a 50 Hz or 60 Hz notch, chosen by
      region. `MainsNotchFilter` applies both: two RBJ biquad notches with
      Q 25 (about 2 Hz wide), one at 50 Hz and one at 60 Hz, per channel. No
@@ -231,6 +234,25 @@ See proposal.md for the motivation. The relevant parts of the app today:
   Interaxon trademark notice in the store texts.
 - [Packet loss at 21 packets/s/channel over a weak link.] → Gap fill plus a
   counter, logged in debug builds. Reconnection is unchanged.
+
+## Validation on the real band (task 6.1)
+
+- **2026-12-16, debug build from `muse-2` (`p51` and the notch filter),
+  Muse-9260 on an iPhone 15 with iOS 27.2.1.**
+  - Preset: `p51` accepted (`{"rc":0}`). 21.2–21.4 packets/s on all four
+    channels, counted every 5 s for about 4 minutes, in both resistance and
+    signal mode.
+  - Sessions: short sessions only, about 2.5 minutes of signal mode in total
+    rather than the planned 2 focus + 1 meditation of 5+ minutes. The user
+    accepted these for now, by decision.
+  - Calibration finished quickly. The score moved in the expected direction
+    (up with mental arithmetic, down with eyes closed).
+  - Not checked yet: artifact share while sitting still, background audio,
+    and reconnect after the band is off for 10 s (the band never dropped in
+    this run).
+- **Still to do, on the TestFlight build:** the full-length sessions with
+  "Record raw signal" on, the three open checks above, and on Android the
+  APK with a BrainBit band found while the Muse streams.
 
 ## Migration Plan
 
