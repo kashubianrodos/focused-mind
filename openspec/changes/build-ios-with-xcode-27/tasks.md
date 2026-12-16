@@ -18,7 +18,7 @@
 
 ## 4. Merge and release
 
-- [ ] 4.1 Open a PR, wait for checks, and merge once the user approves. Verify that `main` contains the change.
+- [x] 4.1 Open a PR, wait for checks, and merge once the user approves. Verify that `main` contains the change. Merged as PR #5 on 2026-12-16 (23adb1e).
 - [ ] 4.2 Once the 0.4.3 App Store review has finished (approved or rejected), bump `pubspec.yaml` to 0.4.4, tag `v0.4.4` and push. Verify that the TestFlight upload succeeds, the build is VALID, and Apple sends no ITMS-90725 warning.
 - [ ] 4.3 Ask the user to install 0.4.4 from TestFlight and run through the recording script in `store/app-store/review-notes.md` once, with the real band and the simulated one. Record any bug as a new task.
 
