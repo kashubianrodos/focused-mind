@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focused_mind/headband/headband_source.dart';
 import 'package:focused_mind/headband/models.dart';
 import 'package:focused_mind/headband/muse/muse_ble.dart';
 import 'package:focused_mind/headband/muse/muse_headband_source.dart';
 import 'package:focused_mind/headband/muse/muse_protocol.dart';
+import 'package:focused_mind/headband/muse/signal_contact_estimator.dart';
 
 import 'fake_muse_ble.dart';
 import 'fixture.dart';
@@ -26,6 +29,17 @@ List<int> eegPacket(int seq, {int raw = 0x800}) {
     for (var i = 0; i < 6; i++) ...[hi, mid, lo],
   ];
 }
+
+/// An EEG packet of [seq] carrying 12 raw samples.
+List<int> eegPacketOf(int seq, List<int> raws) => [
+  seq >> 8,
+  seq & 0xff,
+  for (var i = 0; i < 12; i += 2) ...[
+    raws[i] >> 4,
+    ((raws[i] & 0x0f) << 4) | (raws[i + 1] >> 8),
+    raws[i + 1] & 0xff,
+  ],
+];
 
 /// Telemetry with the battery at [percent].
 List<int> telemetry(int percent) {
@@ -59,6 +73,30 @@ void main() {
   void sendAllChannels(int seq, {int raw = 0x800}) {
     for (final uuid in museEegUuids) {
       ble.notify(uuid, eegPacket(seq, raw: raw));
+    }
+  }
+
+  /// Sends [seconds] of 200 µV 50 Hz hum on every channel.
+  void sendHum({int seconds = 2}) {
+    final packets = seconds * museSamplingRate ~/ museSamplesPerPacket;
+    for (var seq = 1; seq <= packets; seq++) {
+      final raws = [
+        for (var i = 0; i < museSamplesPerPacket; i++)
+          0x800 +
+              (200 /
+                      0.48828125 *
+                      math.sin(
+                        2 *
+                            math.pi *
+                            50 *
+                            ((seq - 1) * museSamplesPerPacket + i) /
+                            museSamplingRate,
+                      ))
+                  .round(),
+      ];
+      for (final uuid in museEegUuids) {
+        ble.notify(uuid, eegPacketOf(seq, raws));
+      }
     }
   }
 
@@ -134,7 +172,7 @@ void main() {
   });
 
   group('connect', () {
-    test('writes h, p21, d and completes on the first packet', () async {
+    test('writes h, p51, d and completes on the first packet', () async {
       var connected = false;
       final done = source.connect(muse).then((_) => connected = true);
       await flush();
@@ -175,6 +213,33 @@ void main() {
       expect(batches.single, hasLength(museSamplesPerPacket));
       expect(batches.single.first.o1, closeTo(9.765625e-6, 1e-12));
       expect(source.samplingRate, 256);
+    });
+
+    test('signal mode removes mains hum', () async {
+      final samples = <EegSample>[];
+      source.signal.listen(samples.addAll);
+      await connect();
+      await source.setMode(StreamMode.signal);
+      sendHum();
+      await flush();
+      final lastSecond = samples.sublist(samples.length - museSamplingRate);
+      final hum = SignalContactEstimator.amplitudeAt(
+        [for (final s in lastSecond) s.t3 * 1e6],
+        50,
+        museSamplingRate,
+      );
+      expect(hum, lessThan(2));
+    });
+
+    test('resistance mode judges the unfiltered hum as poor', () async {
+      final reports = <ContactReport>[];
+      source.resistance.listen(reports.add);
+      await connect();
+      await source.setMode(StreamMode.resistance);
+      sendHum();
+      await flush();
+      expect(reports, isNotEmpty);
+      expect(reports.last[Electrode.t4], ContactQuality.poor);
     });
 
     test('idle mode emits nothing', () async {

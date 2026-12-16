@@ -104,3 +104,9 @@ probe app; the captures are in `test/headband/fixtures/muse2_*.txt`.
   hum plus the signal's spread (`SignalContactEstimator`).
 - Running a neurosdk2 scan at the same time doesn't disturb the Muse stream,
   and neurosdk2 still finds the Mindo. Android is not verified yet.
+- The app sends preset `p51`, the one the official Muse app uses on a Muse 2
+  (EEG as with `p21`, plus the PPG sensor, which we don't read). `p51` is not
+  yet verified on the band; `p21` was.
+- During a session the EEG passes a 50 Hz and a 60 Hz notch
+  (`MainsNotchFilter`), so the score and the raw recording carry no mains
+  hum. The contact check uses the unfiltered signal.

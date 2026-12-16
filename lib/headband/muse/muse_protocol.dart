@@ -39,8 +39,9 @@ const int museSamplesPerPacket = 12;
 /// Halt streaming.
 const String museHalt = 'h';
 
-/// Preset 21: four EEG channels, no AUX.
-const String musePreset = 'p21';
+/// Preset 51, the one the Muse app sets on a Muse 2: the four EEG channels
+/// at 256 Hz without AUX, with the PPG sensor on (its data is not read).
+const String musePreset = 'p51';
 
 /// Start (or resume) streaming.
 const String museStart = 'd';

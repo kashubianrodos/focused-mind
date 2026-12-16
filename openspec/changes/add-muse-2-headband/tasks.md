@@ -33,9 +33,11 @@
 - [x] 5.3 Raw CSV: header from the session's family (`t_s,af7_uv,af8_uv,tp9_uv,tp10_uv` for Muse) and timestamps with 6 decimals. Verify with `session_csv_test.dart`: a 256 Hz recording has a Muse header and no duplicate `t_s`, and a legacy session keeps `o1_uv,o2_uv,t3_uv,t4_uv`.
 - [x] 5.4 Connect panel and README: say supported bands are BrainBit family and Muse 2, and add a Muse tip ("hold the button until the lights move left to right to enter pairing mode; Muse must not be connected to the Muse app"). Verify with a `connect_screen_test.dart` check for the text, and by reading the README diff.
 
+- [x] 5.5 Preset `p51` and a 50/60 Hz mains notch on the Muse signal (design D9, added at the user's request). Verify with `notch_filter_test.dart` (hum removed, 2–30 Hz kept, no DC transient, state kept across batches) and `muse_headband_source_test.dart` (connect writes `h, p51, d`; signal mode removes hum; resistance mode still judges hum as poor).
+
 ## 6. Real-band validation
 
-- [ ] 6.1 Release a TestFlight build from the branch (manual `ios.yml` dispatch) and an APK. On Android, also check that a BrainBit band is found while the Muse streams (the Android half of 2.1 and 2.2). The user runs 2 focus sessions and 1 meditation session of 5 minutes or more with the Muse 2 and "Record raw signal" on. Verify that calibration finishes in under 60 s, the score moves up during mental arithmetic and down with eyes closed, the artifact share while sitting still is below about 20%, background audio keeps playing, and a reconnect after switching the band off and on for 10 s works. Record the results in design.md.
+- [ ] 6.1 Confirm that `p51` answers `{"rc":0}` and the EEG still arrives at about 21 packets/s per channel (else go back to `p21`, design D9). Release a TestFlight build from the branch (manual `ios.yml` dispatch) and an APK. On Android, also check that a BrainBit band is found while the Muse streams (the Android half of 2.1 and 2.2). The user runs 2 focus sessions and 1 meditation session of 5 minutes or more with the Muse 2 and "Record raw signal" on. Verify that calibration finishes in under 60 s, the score moves up during mental arithmetic and down with eyes closed, the artifact share while sitting still is below about 20%, background audio keeps playing, and a reconnect after switching the band off and on for 10 s works. Record the results in design.md.
 - [ ] 6.2 If 6.1 shows noisy or over-flagged scores, tune them per family: artifact thresholds and/or a 1 Hz high-pass for Muse, plus the contact thresholds. Replay the exported raw CSVs through the estimator in a test, add that test, and verify the tuned values pass it. If 6.1 passed, mark this N/A in a note.
 - [ ] 6.3 Export one Muse session and check the raw CSV opens with the TP9/AF7/AF8/TP10 header. Verify that the file is in Files › Focused Mind (iOS) or Downloads (Android).
 
@@ -46,5 +48,5 @@
 
 ## Workflow follow-up
 
-- Archive `answer-app-review-information-request` before archiving this change (both modify "Discover nearby headbands").
+- ~~Archive `answer-app-review-information-request` before archiving this change.~~ Done on 2026-12-16.
 - Release in the version after 0.4.4, then archive with `/opsx:archive`.

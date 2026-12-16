@@ -124,7 +124,8 @@ files are never overwritten (`_2`, `_3`, … is appended). On iPhone there is
 no folder picker: exports go to **Files › On My iPhone › Focused Mind**.
 
 **Settings › Data › Record raw signal** (off by default) also keeps the full
-250 Hz O1/O2/T3/T4 EEG of each new session, about 20 MB per hour. Export
+250 Hz O1/O2/T3/T4 EEG of each new session (256 Hz TP9/AF7/AF8/TP10 for a
+Muse 2, with 50/60 Hz mains hum removed), about 20 MB per hour. Export
 then writes a second file, `…_raw.csv`, in microvolts. Deleting a session
 deletes its recording.
 

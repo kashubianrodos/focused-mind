@@ -5,6 +5,7 @@ import '../models.dart';
 import 'muse_ble.dart';
 import 'muse_protocol.dart';
 import 'muse_sample_assembler.dart';
+import 'notch_filter.dart';
 import 'signal_contact_estimator.dart';
 
 /// [HeadbandSource] for the Interaxon Muse 2 over its Bluetooth LE protocol
@@ -13,7 +14,8 @@ import 'signal_contact_estimator.dart';
 ///
 /// The Muse can't measure electrode resistance, so in
 /// [StreamMode.resistance] it streams EEG and contact quality is derived
-/// from the signal ([SignalContactEstimator]).
+/// from the signal ([SignalContactEstimator]). In [StreamMode.signal] the
+/// samples pass a 50/60 Hz notch ([MainsNotchFilter]) first.
 class MuseHeadbandSource implements HeadbandSource {
   /// [createBle] runs on first use, so the Bluetooth plugin only starts once
   /// the user scans or connects.
@@ -40,6 +42,7 @@ class MuseHeadbandSource implements HeadbandSource {
   final _subs = <StreamSubscription<Object?>>[];
   final _assembler = MuseSampleAssembler();
   final _contact = SignalContactEstimator(samplingRate: museSamplingRate);
+  final _notch = MainsNotchFilter(samplingRate: museSamplingRate);
   Completer<void>? _firstPacket;
 
   final _linkChanges = StreamController<bool>.broadcast();
@@ -167,6 +170,7 @@ class MuseHeadbandSource implements HeadbandSource {
   Future<void> _setUp(String id) async {
     _assembler.reset();
     _contact.reset();
+    _notch.reset();
     final ble = _ble;
     _subs.add(
       ble.subscribe(id, museTelemetryUuid).listen((bytes) {
@@ -204,15 +208,19 @@ class MuseHeadbandSource implements HeadbandSource {
     } on FormatException {
       return;
     }
+    final restarts = _assembler.restarts;
     final samples = _assembler.add(channel, packet);
     if (samples.isEmpty) return;
+    // A gap too long to fill breaks the filter's history.
+    if (_assembler.restarts != restarts) _notch.reset();
     switch (_mode) {
       case StreamMode.idle:
         break;
       case StreamMode.resistance:
+        // Unfiltered: contact quality is judged by the mains hum itself.
         _contact.add(samples).forEach(_resistance.add);
       case StreamMode.signal:
-        _signal.add(samples);
+        _signal.add(_notch.apply(samples));
     }
   }
 
@@ -233,7 +241,10 @@ class MuseHeadbandSource implements HeadbandSource {
   /// whether samples go to contact quality, to [signal], or nowhere.
   @override
   Future<void> setMode(StreamMode mode) async {
-    if (mode != _mode) _contact.reset();
+    if (mode != _mode) {
+      _contact.reset();
+      _notch.reset();
+    }
     _mode = mode;
   }
 

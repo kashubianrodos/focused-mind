@@ -7,7 +7,7 @@ void main() {
   group('encodeMuseCommand', () {
     test('prefixes the length and appends a newline', () {
       expect(encodeMuseCommand('d'), [2, 0x64, 0x0a]);
-      expect(encodeMuseCommand('p21'), [4, 0x70, 0x32, 0x31, 0x0a]);
+      expect(encodeMuseCommand('p51'), [4, 0x70, 0x35, 0x31, 0x0a]);
     });
   });
 

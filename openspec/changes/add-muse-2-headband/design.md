@@ -50,7 +50,7 @@ See proposal.md for the motivation. The relevant parts of the app today:
     `0xFE8D`.
   - Control characteristic `273e0001-4c4d-454d-96be-f03bac821358`. A command
     is written as one length byte, then ASCII text, then `\n`: `h` halt,
-    `p21` preset (EEG without AUX), `s` status, `d` start streaming,
+    `p51` preset (see decision 9), `s` status, `d` start streaming,
     `v1` version.
   - EEG characteristics `273e0003` (TP9), `273e0004` (AF7), `273e0005` (AF8)
     and `273e0006` (TP10), all ending `-4c4d-454d-96be-f03bac821358`. Each
@@ -100,7 +100,7 @@ See proposal.md for the motivation. The relevant parts of the app today:
    - **Bluetooth state:** map the BLE status (`poweredOff`, `unauthorized`,
      `unsupported`) to `BluetoothUnavailableException`, so the connect
      panel's guidance works unchanged.
-   - **Connect:** connect, then `h`, `p21`, subscribe to telemetry and the
+   - **Connect:** connect, then `h`, `p51`, subscribe to telemetry and the
      four EEG characteristics, then `d`. Complete once the first telemetry or
      EEG packet arrives.
    - **Link:** connection-state changes feed `linkChanges`.
@@ -110,7 +110,8 @@ See proposal.md for the motivation. The relevant parts of the app today:
      the mode only decides where data goes:
      - `resistance`: into the contact estimator, which emits a
        `ContactReport` once a second.
-     - `signal`: into `signal` as `EegSample` batches.
+     - `signal`: through the mains notch (decision 9), then into `signal`
+       as `EegSample` batches.
      - `idle`: samples are dropped, but the band keeps streaming. Halting
        and restarting would add a round trip to every mode switch, and the
        app is in idle only briefly between scan, contact check and session.
@@ -182,6 +183,29 @@ See proposal.md for the motivation. The relevant parts of the app today:
    they do now with the simulator. On Android, starting more than 5 scans in
    30 s gets the app throttled. `MuseHeadbandSource` starts exactly one scan
    per user scan and stops it on `stopScan` or when the scan times out.
+
+9. **Preset 51 and a mains notch** (added 2026-12-16, at the user's
+   request, after reading the configuration of the official Muse Android
+   app).
+   - The Muse app sets preset `p51` on a Muse 2 (model `MU_03`). It streams
+     the same four EEG channels at 256 Hz without AUX and turns the PPG
+     sensor on. We use `p51` too, to match it, but don't read PPG. `p21`
+     was confirmed in task 2.1; `p51` still has to be confirmed on the band
+     in task 6.1. If it fails there, go back to `p21`.
+   - The Muse app removes mains hum with a 50 Hz or 60 Hz notch, chosen by
+     region. `MainsNotchFilter` applies both: two RBJ biquad notches with
+     Q 25 (about 2 Hz wide), one at 50 Hz and one at 60 Hz, per channel. No
+     setting is needed, and the 1–30 Hz bands the scores use are untouched.
+   - Only `signal` mode is filtered. Contact quality (decision 5) measures
+     the hum, so `resistance` keeps the unfiltered samples.
+   - The filter starts in steady state on the first sample, so the DC offset
+     causes no start-up transient. It is reset on (re)connect, on a mode
+     change and after an assembler restart.
+   - The raw recording of a Muse session is therefore notch-filtered. The
+     BrainBit recording is unchanged.
+   - Only settings and published facts were taken from the Muse app. Its
+     signal processing is native code that isn't in the APK, and no
+     Interaxon code or models were copied.
 
 ## Risks / Trade-offs
 
